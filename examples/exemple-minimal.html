@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemple minimal : calque de commentaires</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;color:#1c2430}
+  header{background:#12314f;color:#fff;padding:28px 40px}
+  main{max-width:820px;margin:0 auto;padding:40px}
+  .card{border:1px solid #d8dee7;border-radius:10px;padding:20px;margin:16px 0}
+  button.cta{background:#12314f;color:#fff;border:0;border-radius:6px;padding:10px 18px}
+</style>
+</head>
+<body>
+<header data-cid="hero">
+  <h1 data-cid="hero-title">Page quelconque</h1>
+  <p data-cid="hero-sub">N'importe quelle page HTML : le calque s'ajoute avec une seule balise script.</p>
+</header>
+<main>
+  <section class="card" data-cid="card-1">
+    <h2 data-cid="card-1-title">Bloc de contenu</h2>
+    <p data-cid="card-1-text">Cliquez sur l'icône de commentaire en bas de page pour épingler une remarque ici.</p>
+    <button class="cta" data-cid="card-1-cta">Un bouton</button>
+  </section>
+  <section class="card" data-cid="card-2">
+    <h2 data-cid="card-2-title">Deuxième bloc</h2>
+    <p data-cid="card-2-text">Les commentaires sont conservés dans le stockage local du navigateur tant que la page n'est pas re-publiée avec un bloc cw-data.</p>
+  </section>
+</main>
+<script>window.CW_USER = { name: "Camille", initial: "C" };</script>
+<script src="../lib/claude-comments.js"></script>
+</body>
+</html>

@@ -17,7 +17,9 @@ js = (ROOT / "src" / "layer.js").read_text()
 
 BANNER = """/*!
  * claude-comments.js : calque de commentaires « à la Figma » pour pages HTML produites par Claude.
- * Intégration : <script src="claude-comments.js"></script> juste avant </body>.
+ * Intégration : une balise script src="claude-comments.js" juste avant la fin du body.
+ * Le fichier ne contient volontairement aucune fermeture de balise script en
+ * toutes lettres : il reste sûr à incorporer tel quel dans une balise script inline.
  * Options (avant le script) : window.CW_USER = { name:"Prénom", initial:"P" };
  * Données : bloc <script type="application/json" id="cw-data"> (créé automatiquement si absent),
  * avec repli localStorage (clé cw-store:<pathname>) pour les pages non re-publiées.
@@ -36,5 +38,7 @@ prelude = (
 
 out = ROOT / "lib" / "claude-comments.js"
 out.parent.mkdir(exist_ok=True)
-out.write_text(BANNER + prelude + js)
+content = BANNER + prelude + js
+assert "</scr" + "ipt" not in content, "séquence </script interdite : elle casse l'incorporation inline"
+out.write_text(content)
 print("écrit :", out, "(%d octets)" % out.stat().st_size)

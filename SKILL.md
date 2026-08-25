@@ -58,7 +58,9 @@ Format : `{"outil":"calque-commentaires", "page":..., "api":{...}, "etat_page":[
 3. Conserver le calque à l'identique (voir §0.2), sauf demande explicite.
 4. Si la page est un artefact publié : rester sur la MÊME URL. En cas de conflit de version (la page s'auto-publie), n'écraser (`force`) qu'avec un fichier qui intègre déjà tous les fils du récap.
 
-## 5. Images (workflow imagegen.py)
+## 5. Images (workflow imagegen.py) : DÉSACTIVÉ pour l'instant
+
+Les fonctions d'IA du calque sont désactivées (drapeau `AI_ON=false` dans le moteur ; les entrées de menu affichent « coming soon »). Ne pas proposer ni traiter de génération d'images tant que ce drapeau n'est pas réactivé. Le workflow ci-dessous décrit le comportement prévu une fois la fonction réactivée :
 
 - Un message avec `"image"` (data-URI) = référence visuelle fournie par l'utilisateur. Attention : les images collées via récap arrivent souvent corrompues ; si l'image est illisible, demander un envoi en pièce jointe directe dans le chat (réponse `alert:true`).
 - `"image_prompt"` = demande de génération. Utiliser `tools/imagegen.py` :

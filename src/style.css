@@ -7,25 +7,19 @@
   --cw-bar-line:#37424B;
   --cw-bar-hover:#2C343D;
   --cw-bar-ink:#B9C2CB;
-  --cw-card:#FFFFFF;
-  --cw-ink:#1B2126;
-  --cw-muted:#6C7A85;
-  --cw-line:#E3E9EE;
-  --cw-field:#F0F4F7;
-  --cw-shadow:0 8px 30px rgba(15,30,40,.18);
+  --cw-card:#23292F;
+  --cw-ink:#EDF1F4;
+  --cw-muted:#98A5AF;
+  --cw-line:#39424A;
+  --cw-field:#1A1F24;
+  --cw-shadow:0 10px 34px rgba(0,0,0,.5);
   position:absolute;top:0;left:0;width:100%;height:0;
   font-family:"Public Sans",system-ui,sans-serif;font-size:14px;line-height:1.45;
   pointer-events:none;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]) #cw-root{
-    --cw-card:#23292F;--cw-ink:#EDF1F4;--cw-muted:#98A5AF;--cw-line:#39424A;
-    --cw-field:#1A1F24;--cw-shadow:0 10px 34px rgba(0,0,0,.5);
-  }
-}
-:root[data-theme="dark"] #cw-root{
-  --cw-card:#23292F;--cw-ink:#EDF1F4;--cw-muted:#98A5AF;--cw-line:#39424A;
-  --cw-field:#1A1F24;--cw-shadow:0 10px 34px rgba(0,0,0,.5);
+#cw-root.cw-light{
+  --cw-card:#FFFFFF;--cw-ink:#1B2126;--cw-muted:#6C7A85;--cw-line:#E3E9EE;
+  --cw-field:#F0F4F7;--cw-shadow:0 8px 30px rgba(15,30,40,.18);
 }
 #cw-root *{box-sizing:border-box}
 #cw-root button{font:inherit;cursor:pointer}
@@ -140,8 +134,6 @@
 .cw-tool .cw-icon-check2{display:none}
 #cw-mode-btn.cw-done .cw-icon-check2{display:none}
 .cw-ring{display:none}
-.cw-bar.cw-local #cw-mode-btn::after{content:"";position:absolute;bottom:2px;right:2px;width:8px;height:8px;
-  border-radius:50%;background:var(--cw-claude)}
 .cw-restore{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:100010;width:44px;height:44px;border-radius:50%;
   background:var(--cw-bar-bg);border:1px solid var(--cw-bar-line);color:#B9C2CB;
   place-items:center;pointer-events:auto;opacity:0;transition:opacity .15s}
@@ -172,6 +164,11 @@
   padding:9px 12px;border-radius:8px;font-size:13.5px}
 .cw-menu button:hover{background:#009CFF;color:#fff}
 .cw-menu button .cw-dots{display:inline-flex;gap:3px;margin-left:auto}
+.cw-menu button.cw-disabled{opacity:.45;cursor:default}
+.cw-menu button.cw-disabled:hover{background:none;color:#F1F3F5}
+.cw-soon{margin-left:auto;font-size:10.5px;font-weight:600;letter-spacing:.02em;color:#98A5AF;
+  border:1px solid #39424A;border-radius:999px;padding:1px 7px;text-transform:uppercase}
+.cw-imgbtn.cw-disabled{opacity:.35;cursor:default}
 .cw-menu button .cw-dots i{width:7px;height:7px;border-radius:50%;background:var(--cw-green)}
 
 /* panneau clé API */
@@ -181,7 +178,7 @@
   border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;width:230px}
 .cw-api .cw-prov{position:relative}
 .cw-api .cw-prov select{appearance:none;-webkit-appearance:none;border:1px solid var(--cw-line);background:var(--cw-field);
-  color:var(--cw-ink);border-radius:8px;padding:8px 18px 8px 24px;font:inherit;font-size:13px;outline:none}
+  color:var(--cw-ink);border-radius:8px;padding:8px 26px 8px 24px;font:inherit;font-size:13px;outline:none}
 .cw-api .cw-prov select:focus,.cw-api .cw-prov select:focus-visible{outline:none;box-shadow:none;border-color:var(--cw-line)}
 .cw-api input:focus,.cw-api input:focus-visible{outline:none}
 .cw-api .cw-prov::after{content:"";position:absolute;right:8px;top:50%;width:8px;height:8px;

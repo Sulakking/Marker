@@ -47,6 +47,9 @@ try{ dataEl.textContent=JSON.stringify(DB); }catch(e){}
 /* persistance locale de secours (pages hors artefact claude.ai) */
 var LS_KEY="cw-store:"+location.pathname;
 
+var AI_ON=false; /* fonctions IA (images, clés API) désactivées : coming soon */
+var THEME="dark";
+try{ THEME=localStorage.getItem("cw-theme")||"dark"; }catch(e){}
 var MODE=false, openThreadId=null, artifactNS=null, capReady=false;
 var pinEls=new Map(), zoneEls=new Map();
 var API={gemini:null, openai:null, provider:"gemini"};
@@ -158,6 +161,7 @@ var CURSOR_CSS = (function(){
 
 /* ================== DOM du calque ================== */
 var root=document.createElement("div"); root.id="cw-root";
+if(THEME==="light") root.className="cw-light";
 root.innerHTML=
  '<div id="cw-capture"></div>'+
  '<div class="cw-bar" role="toolbar" aria-label="Commentaires">'+
@@ -580,9 +584,10 @@ function showMenu(anchor, items){
   m.addEventListener("click",function(e){e.stopPropagation();});
   items.forEach(function(it){
     var b=document.createElement("button");
-    b.innerHTML=it.label;
+    b.innerHTML=it.label + (it.soon? ' <span class="cw-soon">coming soon</span>' : '');
     if(it.danger) b.classList.add("cw-danger");
-    b.addEventListener("click",function(){ it.action(b); });
+    if(it.soon){ b.classList.add("cw-disabled"); b.disabled=true; }
+    else b.addEventListener("click",function(){ it.action(b); });
     m.appendChild(b);
   });
   root.appendChild(m); openMenu=m; openMenuAnchor=anchor;
@@ -631,7 +636,12 @@ function buildCompose(opts){
     if(dataURL) attachImg.src=dataURL;
   }
   attach.querySelector("button").addEventListener("click",function(){ setImage(null); });
-  wrap.querySelector(".cw-imgbtn").addEventListener("click",function(){ fileInput.click(); });
+  var imgBtn=wrap.querySelector(".cw-imgbtn");
+  if(AI_ON){ imgBtn.addEventListener("click",function(){ fileInput.click(); }); }
+  else{
+    imgBtn.classList.add("cw-disabled"); imgBtn.disabled=true;
+    imgBtn.title="Joindre une image : coming soon";
+  }
   fileInput.addEventListener("change",function(){
     var f=fileInput.files && fileInput.files[0]; if(!f) return;
     var rd=new FileReader();
@@ -659,6 +669,7 @@ function buildCompose(opts){
   var CMD_FULL=/^\/(img|image|image_prompt)(\s|$)/i;
   var CMD_PART=/^\/(i|im|img|ima|imag|image|image_|image_p|image_pr|image_pro|image_prom|image_promp|image_promp?t?)$/i;
   ta.addEventListener("input",function(){
+    if(!AI_ON){ autoc.hidden=true; return; }
     var v=ta.value;
     if(CMD_FULL.test(v)){
       ta.value=v.replace(/^\/\S*\s?/,"");
@@ -818,9 +829,9 @@ function openThread(t){
                   : "Copie bloquée : utilise « Copier dans Claude » de la barre.");
         });
       }},
-      {label:"Générer une image avec un prompt", action:function(){
+      AI_ON? {label:"Générer une image avec un prompt", action:function(){
         closeMenus(); compose.openPrompt();
-      }},
+      }} : {label:"Générer une image avec un prompt", soon:true},
       {label:"Supprimer ce thread", action:function(){
         closeMenus();
         DB.deleted=(DB.deleted||[]); if(DB.deleted.indexOf(t.id)<0) DB.deleted.push(t.id);
@@ -1053,7 +1064,8 @@ function renderPanel(){
 /* menu ⋯ de la barre + panneau clé API */
 var apiPanel=null;
 function refreshApiRing(){
-  document.getElementById("cw-menu-btn").classList.toggle("cw-api-ok", apiConnected("gemini")||apiConnected("openai"));
+  document.getElementById("cw-menu-btn").classList.toggle("cw-api-ok",
+    AI_ON && (apiConnected("gemini")||apiConnected("openai")));
 }
 function closeApiPanel(){ if(apiPanel){ apiPanel.remove(); apiPanel=null; } }
 function keyLooksValid(prov,key){
@@ -1103,10 +1115,19 @@ document.getElementById("cw-menu-btn").addEventListener("click",function(e){
   if(apiPanel){ closeApiPanel(); return; }
   var r=e.currentTarget;
   var dots="";
-  var nCo=(apiConnected("gemini")?1:0)+(apiConnected("openai")?1:0);
-  if(nCo>0){ dots='<span class="cw-dots">'; for(var i=0;i<nCo;i++) dots+='<i></i>'; dots+='</span>'; }
+  if(AI_ON){
+    var nCo=(apiConnected("gemini")?1:0)+(apiConnected("openai")?1:0);
+    if(nCo>0){ dots='<span class="cw-dots">'; for(var i=0;i<nCo;i++) dots+='<i></i>'; dots+='</span>'; }
+  }
   showMenu(r,[
-    {label:"API Images"+dots, action:function(){ openApiPanel(); }},
+    AI_ON? {label:"API Images"+dots, action:function(){ openApiPanel(); }}
+         : {label:"API Images", soon:true},
+    {label: THEME==="light"? "Passer en dark mode" : "Passer en light mode", action:function(){
+      closeMenus();
+      THEME = (THEME==="light")? "dark" : "light";
+      try{ localStorage.setItem("cw-theme",THEME); }catch(e){}
+      root.classList.toggle("cw-light", THEME==="light");
+    }},
     {label:"Marquer les résolus en lus", action:function(){
       closeMenus();
       DB.threads.forEach(function(t){

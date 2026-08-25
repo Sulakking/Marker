@@ -15,6 +15,32 @@ try{
   var parsed = JSON.parse(dataEl.textContent);
   if(parsed && typeof parsed==="object") DB = Object.assign(DB, parsed);
 }catch(e){}
+/* patchs légers écrits par Claude (économie de tokens : il ajoute un petit bloc
+   .cw-patch au lieu de réécrire tout #cw-data) — fusion idempotente au chargement */
+document.querySelectorAll('script.cw-patch[type="application/json"]').forEach(function(el){
+  try{
+    var pa=JSON.parse(el.textContent); if(!pa||typeof pa!=="object") return;
+    (pa.threads||[]).forEach(function(nt){
+      if(nt&&nt.id&&!DB.threads.some(function(t){return t.id===nt.id;})) DB.threads.push(nt);
+    });
+    (pa.replies||[]).forEach(function(r){
+      if(!r||!r.id) return;
+      var t=null; DB.threads.forEach(function(x){ if(x.id===r.id) t=x; });
+      if(!t) return;
+      t.messages=t.messages||[];
+      (r.messages||[]).forEach(function(m){
+        var dup=t.messages.some(function(x){return x.author===m.author&&x.text===m.text;});
+        if(!dup) t.messages.push(m);
+      });
+      if(r.lu!==undefined) t.lu=r.lu;
+      if(r.resolved!==undefined) t.resolved=r.resolved;
+      if(r.alert!==undefined&&t.messages.length) t.messages[t.messages.length-1].alert=r.alert;
+    });
+    if(pa.status) DB.status=pa.status;
+    if((pa.updatedAt||0)>(DB.updatedAt||0)) DB.updatedAt=pa.updatedAt;
+    if((pa.lastNum||0)>(DB.lastNum||0)) DB.lastNum=pa.lastNum;
+  }catch(e){}
+});
 if(window.CW_USER) DB.user=Object.assign({}, DB.user, window.CW_USER);
 DB.threads.forEach(function(t,i){ if(!t.num) t.num=i+1; });
 try{ dataEl.textContent=JSON.stringify(DB); }catch(e){}
